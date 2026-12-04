@@ -161,7 +161,7 @@ class EventController {
     try {
       const userId = req.user.id;
       const { events } = await EventService.getEventsByUser(userId, { page: 1, limit: 1000 });
-      const ical = require('ical-generator');
+      const ical = require('ical-generator').default;
       const cal = ical({ name: 'Libre de Conflictos' });
       events.forEach(ev => {
         cal.createEvent({
