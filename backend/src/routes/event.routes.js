@@ -42,6 +42,11 @@ router.post('/', verifyToken, EventController.create);
 // DEBE ir antes de /:id para que 'user' no sea interpretado como un ID.
 router.get('/user/:userId', verifyToken, EventController.getByUser);
 
+// GET /api/events/export/ics
+// Exporta los eventos del usuario como archivo .ics (iCalendar).
+// DEBE ir antes de /:id para que 'export' no sea interpretado como un ID.
+router.get('/export/ics', verifyToken, EventController.exportIcs);
+
 // PUT /api/events/:id
 // Actualiza un evento por su ID. El servicio verifica ownership y conflictos de horario.
 // Responde 403/404 si el evento no existe o no pertenece al usuario.

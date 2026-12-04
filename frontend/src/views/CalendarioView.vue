@@ -25,11 +25,13 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import { useEventStore } from '../store/eventStore';
 import { useAuthStore } from '../store/authStore';
+import { useToastStore } from '../store/toastStore';
 import type { EventModel } from '../types/event';
 import SkeletonCard from '../components/SkeletonCard.vue';
 
 const eventStore = useEventStore();
 const authStore = useAuthStore();
+const toastStore = useToastStore();
 
 // Evento seleccionado al hacer clic en el calendario; null si ninguno está seleccionado
 const selectedEvent = ref<EventModel | null>(null);
@@ -168,6 +170,16 @@ function formatDate(iso: string | undefined) {
   return new Date(iso).toLocaleString('es', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
+/**
+ * Dispara la descarga del archivo .ics con todos los eventos del usuario.
+ */
+async function handleExport() {
+  const result = await eventStore.exportIcs();
+  if (!result.success) {
+    toastStore.toastError('Error al exportar el calendario');
+  }
+}
+
 /*
  * onMounted: rehidrata el store y carga los eventos del usuario.
  * initAuth() se llama aquí como medida de seguridad para el caso en que
@@ -183,9 +195,14 @@ onMounted(() => {
 
 <template>
   <div class="calendario-page">
-    <div class="page-header">
-      <h1 class="page-title">Calendario</h1>
-      <p class="page-subtitle">Visualiza y gestiona tus eventos en el calendario mensual.</p>
+    <div class="page-header" style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:0.75rem;">
+      <div>
+        <h1 class="page-title">Calendario</h1>
+        <p class="page-subtitle">Visualiza y gestiona tus eventos en el calendario mensual.</p>
+      </div>
+      <button class="export-btn" @click="handleExport">
+        📅 Exportar .ics
+      </button>
     </div>
 
     <div class="calendario-layout">
@@ -454,6 +471,27 @@ onMounted(() => {
   background: #f0fdf4;
   color: #059669;
   border: 1px solid #a7f3d0;
+}
+
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  background: white;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-family: inherit;
+  white-space: nowrap;
+}
+
+.export-btn:hover {
+  background: #f4f5f7;
 }
 </style>
 

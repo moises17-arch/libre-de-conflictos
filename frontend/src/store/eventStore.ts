@@ -228,5 +228,29 @@ export const useEventStore = defineStore('event', () => {
     }
   }
 
-  return { events, loading, error, stats, searchQuery, filterDateFrom, filterDateTo, filteredEvents, currentPage, totalPages, totalEvents, fetchEvents, fetchStats, createEvent, updateEvent, deleteEvent };
+  /**
+   * Descarga todos los eventos del usuario como archivo .ics (iCalendar).
+   * Usa responseType 'blob' para manejar la respuesta binaria del servidor.
+   * Crea un enlace temporal para disparar la descarga en el navegador.
+   *
+   * @returns { success: true } si la descarga se inició, { success: false } si hubo error
+   */
+  async function exportIcs() {
+    try {
+      const response = await api.get('/events/export/ics', { responseType: 'blob' });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'mis-eventos.ics');
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      return { success: true };
+    } catch {
+      return { success: false };
+    }
+  }
+
+  return { events, loading, error, stats, searchQuery, filterDateFrom, filterDateTo, filteredEvents, currentPage, totalPages, totalEvents, fetchEvents, fetchStats, createEvent, updateEvent, deleteEvent, exportIcs };
 });

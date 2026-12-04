@@ -184,16 +184,32 @@ async function handleDelete(id: number) {
     toastStore.toastError(result.message);
   }
 }
+
+/**
+ * Dispara la descarga del archivo .ics con todos los eventos del usuario.
+ * Muestra un toast de error solo si la exportación falla.
+ */
+async function handleExport() {
+  const result = await eventStore.exportIcs();
+  if (!result.success) {
+    toastStore.toastError('Error al exportar el calendario');
+  }
+}
 </script>
 
 <template>
   <div class="eventos-page">
     <!-- Encabezado de la página -->
-    <div class="page-header">
-      <h1 class="page-title">Gestión de Eventos</h1>
-      <p class="page-subtitle">
-        Crea y visualiza tus eventos. El sistema detecta conflictos automáticamente.
-      </p>
+    <div class="page-header" style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:0.75rem;">
+      <div>
+        <h1 class="page-title">Gestión de Eventos</h1>
+        <p class="page-subtitle">
+          Crea y visualiza tus eventos. El sistema detecta conflictos automáticamente.
+        </p>
+      </div>
+      <button class="export-btn" @click="handleExport">
+        📅 Exportar .ics
+      </button>
     </div>
 
     <!-- Layout de dos columnas: formulario de creación (izq) y lista de eventos (der) -->
@@ -720,5 +736,28 @@ async function handleDelete(id: number) {
 .pagination span {
   font-size: 0.875rem;
   color: #6b7280;
+}
+
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  background: white;
+  color: #374151;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+  font-family: inherit;
+  white-space: nowrap;
+  align-self: flex-start;
+  margin-top: 0.25rem;
+}
+
+.export-btn:hover {
+  background: #f4f5f7;
 }
 </style>

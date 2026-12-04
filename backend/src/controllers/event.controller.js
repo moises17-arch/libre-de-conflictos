@@ -149,6 +149,37 @@ class EventController {
       next(error);
     }
   }
+
+  /**
+   * Exporta los eventos del usuario autenticado como archivo .ics (iCalendar).
+   * GET /api/events/export/ics
+   *
+   * @param {import('express').Request}  req - req.user.id: ID del usuario autenticado
+   * @param {import('express').Response} res
+   */
+  static async exportIcs(req, res) {
+    try {
+      const userId = req.user.id;
+      const { events } = await EventService.getEventsByUser(userId, { page: 1, limit: 1000 });
+      const ical = require('ical-generator');
+      const cal = ical({ name: 'Libre de Conflictos' });
+      events.forEach(ev => {
+        cal.createEvent({
+          start: new Date(ev.start_time),
+          end: new Date(ev.end_time),
+          summary: ev.title,
+          description: ev.description || '',
+          timezone: ev.timezone || 'America/Bogota'
+        });
+      });
+      res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+      res.setHeader('Content-Disposition', 'attachment; filename="mis-eventos.ics"');
+      res.send(cal.toString());
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ error: 'Error al exportar el calendario' });
+    }
+  }
 }
 
 module.exports = EventController;
